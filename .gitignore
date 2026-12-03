@@ -1,0 +1,12 @@
+﻿# 构建产物
+payload.zip
+*.7z
+app/python/
+*.exe
+# Python
+__pycache__/
+*.pyc
+# 运行时
+app/hud.pid
+# 临时
+_*.log

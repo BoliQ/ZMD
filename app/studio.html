@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>终末地 排轴器</title>
+<style>
+  :root{
+    --bg:#0a0d12; --panel:#101620; --panel2:#0d131b; --line:#1e2735;
+    --ink:#e7edf6; --dim:#7c8798; --dim2:#556070;
+    --amber:#e8a33d; --teal:#3fd6c4; --violet:#9b7bff; --green:#4fd18b; --red:#e0533d; --pink:#d98ce0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 20% -10%, #16202e 0%, var(--bg) 55%);
+    color:var(--ink); font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    font-size:13px; overflow:hidden;
+  }
+  button{font-family:inherit;font-size:12.5px;cursor:pointer;border-radius:7px;border:1px solid var(--line);
+    background:#141c27;color:var(--ink);padding:6px 11px;transition:.15s}
+  button:hover{border-color:#33415a;background:#182231}
+  button.primary{background:linear-gradient(180deg,#f0b457,#d8942f);border-color:#c9882a;color:#1a1206;font-weight:700}
+  button.primary:hover{filter:brightness(1.06)}
+  button.ghost{background:transparent}
+  button.danger:hover{border-color:#5e2a26;color:#ff9e90}
+  input,select{
+    font-family:inherit;font-size:12.5px;background:#0c1219;border:1px solid var(--line);
+    color:var(--ink);border-radius:7px;padding:6px 9px;outline:none;width:100%
+  }
+  input:focus,select:focus{border-color:#3c4d68;box-shadow:0 0 0 2px rgba(63,214,196,.12)}
+  label{display:block;color:var(--dim);font-size:11px;margin:8px 0 3px}
+
+  .app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+  header{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
+    background:rgba(12,17,24,.85);backdrop-filter:blur(6px)
+  }
+  .brand{font-weight:800;letter-spacing:.5px}
+  .brand i{color:var(--amber);font-style:normal}
+  .spacer{flex:1}
+  header input.title{width:260px;font-weight:600}
+
+  main{display:grid;grid-template-columns:230px 1fr 265px;gap:0;min-height:0}
+  .col{padding:12px;overflow:auto;min-height:0}
+  .col.left{border-right:1px solid var(--line);background:rgba(10,14,20,.5)}
+  .col.right{border-left:1px solid var(--line);background:rgba(10,14,20,.5)}
+  h3{margin:0 0 8px;font-size:11px;letter-spacing:1px;color:var(--dim2);text-transform:uppercase}
+
+  .op{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+  .op:hover{background:#131b26}
+  .op.on{background:#16202d;border-color:#2b3a50}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .op .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .keybadge{
+    font-size:10px;font-weight:700;min-width:18px;height:18px;line-height:17px;text-align:center;
+    border:1px solid currentColor;border-radius:5px;padding:0 3px;opacity:.85
+  }
+  .addop{display:flex;gap:6px;margin-top:10px}
+  .addop input{flex:1}
+  .addop button{flex:none;padding:6px 9px}
+
+  .track-wrap{display:flex;flex-direction:column;height:100%}
+  .track{
+    display:flex;align-items:stretch;gap:0;flex:1;padding:14px 6px;overflow-x:auto;overflow-y:hidden;
+    border:1px dashed #202b3a;border-radius:12px;min-height:150px;background:rgba(9,13,19,.5)
+  }
+  .track.empty{align-items:center;justify-content:center}
+  .hint{color:var(--dim2);font-size:12px;text-align:center;line-height:1.9}
+  .step{
+    position:relative;flex:none;width:104px;margin:0 3px;border-radius:10px;padding:9px 9px 7px;
+    border:1px solid #26313f;background:linear-gradient(180deg,#131b25,#0f1620);cursor:grab;
+    transition:.12s;user-select:none
+  }
+  .step:hover{border-color:#3a4b63;transform:translateY(-1px)}
+  .step.dragging{opacity:.35}
+  .step .idx{position:absolute;top:6px;right:8px;font-size:10px;color:var(--dim2)}
+  .step .op2{font-size:11px;color:var(--dim);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step .lb{font-size:13px;font-weight:700;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step .tm{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums}
+  .step .del{position:absolute;top:4px;left:6px;width:15px;height:15px;line-height:14px;text-align:center;
+    border-radius:4px;color:#4d5766;font-size:12px;opacity:0}
+  .step:hover .del{opacity:1}
+  .step .del:hover{color:#ff9e90;background:#2a1517}
+  .gap{flex:none;width:8px;align-self:stretch;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;color:transparent;transition:.12s;font-size:14px}
+  .gap.over{background:rgba(232,163,61,.14);color:var(--amber);width:26px}
+  .endzone{flex:none;width:54px;border-radius:10px;border:1px dashed #23303f;display:flex;
+    align-items:center;justify-content:center;color:var(--dim2);font-size:11px;margin-left:6px}
+  .endzone.over{border-color:var(--amber);color:var(--amber);background:rgba(232,163,61,.08)}
+
+  .pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .chip{
+    padding:8px 9px;border-radius:8px;border:1px solid #26313f;background:#111923;
+    font-size:12px;cursor:grab;transition:.12s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .chip:hover{border-color:#3a4b63;background:#16202c}
+
+  footer{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);
+    background:rgba(12,17,24,.9);color:var(--dim);font-size:11.5px}
+  .toast{color:var(--green)}
+  .toast.err{color:#ff9e90}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .linkbox{display:flex;gap:6px;margin-top:6px}
+  .linkbox input{font-size:11px}
+  details summary{cursor:pointer;color:var(--dim);font-size:11.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">终末地 <i>排轴器</i></div>
+    <input class="title" id="title" placeholder="轴的名字">
+    <div class="spacer"></div>
+    <button class="ghost" id="btn-reload" title="从 axis.txt 重新读取">重新载入</button>
+    <button class="ghost" id="btn-import">导入链接</button>
+    <button class="ghost" id="btn-link">导出分享链接</button>
+    <button class="primary" id="btn-save">保存到 axis.txt</button>
+  </header>
+
+  <main>
+    <div class="col left">
+      <h3>队伍 / TEAM</h3>
+      <div id="ops"></div>
+      <div class="addop">
+        <input id="newop" placeholder="干员名" maxlength="8">
+        <button id="btn-addop">＋ 添加</button>
+      </div>
+      <div class="sep"></div>
+      <h3>键位</h3>
+      <div class="row">
+        <div><label>连携键</label><input id="keyCombo" maxlength="3"></div>
+        <div><label>终结修饰</label><input id="keyUltMod" maxlength="3"></div>
+      </div>
+      <details>
+        <summary>号位键（1-4 号干员）</summary>
+        <div class="row" style="margin-top:6px">
+          <div><label>1 号位</label><input id="k0" maxlength="3"></div>
+          <div><label>2 号位</label><input id="k1" maxlength="3"></div>
+          <div><label>3 号位</label><input id="k2" maxlength="3"></div>
+          <div><label>4 号位</label><input id="k3" maxlength="3"></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="col">
+      <div class="track-wrap">
+        <h3>轴 / TIMELINE　<span id="stepinfo" style="color:var(--dim2);text-transform:none;letter-spacing:0"></span></h3>
+        <div class="track" id="track"></div>
+      </div>
+    </div>
+
+    <div class="col right">
+      <h3>技能 / SKILLS <span id="palop" style="color:var(--dim2);text-transform:none"></span></h3>
+      <div class="pal" id="pal"></div>
+      <div class="sep"></div>
+      <h3>节奏与显示</h3>
+      <div class="row">
+        <div><label>每步秒数</label><input id="step" type="number" step="0.05" min="0"></div>
+        <div><label>BPM（音游）</label><input id="bpm" type="number" step="1" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label>起点偏移</label><input id="offset" type="number" step="0.1"></div>
+        <div><label>焦点窗口 ±秒</label><input id="focus" type="number" step="0.5" min="1"></div>
+      </div>
+      <label>显示模式</label>
+      <select id="display">
+        <option value="glass">半透（默认）</option>
+        <option value="clear">纯透明</option>
+        <option value="focus">焦点（只显示附近）</option>
+        <option value="panel">暗板</option>
+      </select>
+      <label>音乐文件（音游模式用）</label>
+      <input id="music" placeholder="D:\music\xxx.mp3">
+      <label>总时长（秒）</label>
+      <input id="duration" type="number" step="1" min="1">
+    </div>
+  </main>
+
+  <footer>
+    <span id="status">就绪</span>
+    <div class="spacer"></div>
+    <span style="color:var(--dim2)">拖动卡片排序 · 点技能卡追加到末尾 · Ctrl+S 保存</span>
+  </footer>
+</div>
+
+<script>
+const TYPES = {skill:"战技", chain:"连携技", ult:"终结技", atk:"普攻", dodge:"闪避", exec:"处决", mark:"印记爆发", buff:"姿态"};
+const COLORS = {skill:"#3fd6c4", chain:"#e8a33d", ult:"#9b7bff", atk:"#93a8c4", dodge:"#4fd18b", exec:"#e0533d", mark:"#ff8a60", buff:"#d98ce0"};
+const PALETTE = ["#5e92d6","#4fd18b","#f0a75a","#d98ce0","#3fd6c4","#e8894a"];
+const KINDS = ["skill","chain","ult","atk","dodge","exec","mark","buff"];
+
+let S = {title:"", duration:60, step:0.9, bpm:0, offset:0, music:"", display:"glass",
+         focus:3, keys:["1","2","3","4"], keyCombo:"E", keyUltMod:"⇧",
+         ops:[], steps:[], phases:[], windows:[]};
+let selOp = null;
+let drag = null;
+
+const $ = id => document.getElementById(id);
+const stepLen = () => S.step || (S.bpm ? 60/S.bpm : 0.9);
+const fmt = t => t.toFixed(1) + "s";
+
+function setStatus(msg, err){
+  const el = $("status");
+  el.textContent = msg;
+  el.className = err ? "toast err" : "toast";
+  clearTimeout(setStatus._t);
+  setStatus._t = setTimeout(()=>{ el.textContent = "就绪"; el.className = ""; }, 5000);
+}
+
+function opColor(name){
+  const o = S.ops.find(x=>x.name===name);
+  return o ? o.color : "#5e92d6";
+}
+
+/* ---------- 渲染 ---------- */
+function renderOps(){
+  const box = $("ops");
+  box.innerHTML = "";
+  if(!S.ops.length){
+    box.innerHTML = '<div class="hint" style="padding:12px 0">还没有干员，先在下面添加</div>';
+    return;
+  }
+  S.ops.forEach((o,i)=>{
+    const d = document.createElement("div");
+    d.className = "op" + (selOp===o.name ? " on" : "");
+    d.innerHTML = `<span class="dot" style="background:${o.color}"></span>
+      <span class="nm">${esc(o.name)}</span>
+      <span class="keybadge" style="color:${o.color}">${esc(S.keys[i] ?? (i+1))}</span>
+      <span class="del2" title="删除干员" style="color:#4d5766;padding:0 2px">×</span>`;
+    d.onclick = e => {
+      if(e.target.classList.contains("del2")){
+        if(confirm(`删除干员「${o.name}」？它名下的步骤也会一起删掉。`)){
+          S.ops.splice(i,1);
+          S.steps = S.steps.filter(s=>s.op!==o.name);
+          if(selOp===o.name) selOp = S.ops[0]?.name ?? null;
+          render(); save(false);
+        }
+      } else { selOp = o.name; render(); }
+    };
+    box.appendChild(d);
+  });
+}
+
+function renderTrack(){
+  const tr = $("track");
+  tr.innerHTML = "";
+  tr.className = "track" + (S.steps.length ? "" : " empty");
+  if(!S.steps.length){
+    tr.innerHTML = '<div class="hint">这里是空的<br>从右边点技能卡，或者拖进来</div>';
+    $("stepinfo").textContent = "";
+    return;
+  }
+  const len = stepLen(), off = Number(S.offset)||0;
+  S.steps.forEach((s,i)=>{
+    if(i===0) tr.appendChild(makeGap(0));
+    const el = document.createElement("div");
+    el.className = "step";
+    el.draggable = true;
+    el.style.borderColor = "#26313f";
+    el.innerHTML = `
+      <span class="del" title="删除">×</span>
+      <span class="idx">${i+1}</span>
+      <div class="op2"><span class="dot" style="background:${opColor(s.op)};display:inline-block;margin-right:5px"></span>${esc(s.op)}</div>
+      <div class="lb" style="color:${COLORS[s.type]||"#fff"}">${esc(s.label)}</div>
+      <div class="tm">${fmt(off + i*len)}</div>`;
+    el.onclick = e => { if(e.target.classList.contains("del")){ S.steps.splice(i,1); render(); save(false); } };
+    el.ondragstart = e => {
+      drag = {kind:"step", i};
+      el.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", "step");
+    };
+    el.ondragend = () => { el.classList.remove("dragging"); drag = null; };
+    tr.appendChild(el);
+    tr.appendChild(makeGap(i+1));
+  });
+  const end = document.createElement("div");
+  end.className = "endzone";
+  end.textContent = "拖到末尾";
+  bindDropZone(end, () => S.steps.length);
+  tr.appendChild(end);
+
+  $("stepinfo").textContent = `共 ${S.steps.length} 步 · 每步 ${len.toFixed(2)}s`;
+}
+
+function makeGap(index){
+  const g = document.createElement("div");
+  g.className = "gap";
+  g.textContent = "＋";
+  bindDropZone(g, () => index);
+  return g;
+}
+
+function bindDropZone(el, getIndex){
+  el.ondragover = e => { e.preventDefault(); el.classList.add("over"); e.dataTransfer.dropEffect = "move"; };
+  el.ondragleave = () => el.classList.remove("over");
+  el.ondrop = e => {
+    e.preventDefault();
+    el.classList.remove("over");
+    if(!drag) return;
+    const at = getIndex();
+    if(drag.kind === "step"){
+      let [item] = S.steps.splice(drag.i, 1);
+      let to = at > drag.i ? at - 1 : at;
+      S.steps.splice(to, 0, item);
+    } else {
+      S.steps.splice(at, 0, {op:drag.op, label:drag.label, type:drag.type});
+    }
+    drag = null;
+    render(); save(false);
+  };
+}
+
+function renderPal(){
+  const op = selOp || S.ops[0]?.name;
+  selOp = op;
+  $("palop").textContent = op ? `— ${op}` : "";
+  const box = $("pal");
+  box.innerHTML = "";
+  if(!op){
+    box.innerHTML = '<div class="hint">先加一个干员</div>';
+    return;
+  }
+  KINDS.forEach(k=>{
+    const c = document.createElement("div");
+    c.className = "chip";
+    c.textContent = TYPES[k];
+    c.style.borderColor = COLORS[k] + "44";
+    c.style.color = COLORS[k];
+    c.draggable = true;
+    c.onclick = () => { S.steps.push({op, label:TYPES[k], type:k}); render(); save(false); };
+    c.ondragstart = e => {
+      drag = {kind:"palette", op, label:TYPES[k], type:k};
+      e.dataTransfer.effectAllowed = "copy";
+      e.dataTransfer.setData("text/plain", "palette");
+    };
+    box.appendChild(c);
+  });
+}
+
+function renderFields(){
+  $("title").value = S.title || "";
+  $("step").value = S.step || "";
+  $("bpm").value = S.bpm || "";
+  $("offset").value = S.offset || 0;
+  $("focus").value = S.focus || 3;
+  $("display").value = S.display || "glass";
+  $("music").value = S.music || "";
+  $("duration").value = S.duration || 60;
+  $("keyCombo").value = S.keyCombo || "E";
+  $("keyUltMod").value = S.keyUltMod || "⇧";
+  (S.keys||["1","2","3","4"]).forEach((k,i)=>{ const el=$("k"+i); if(el) el.value = k; });
+}
+
+function render(){ renderOps(); renderTrack(); renderPal(); renderFields(); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- 数据 ---------- */
+function collect(){
+  S.title = $("title").value.trim();
+  S.step = Number($("step").value) || 0;
+  S.bpm = Number($("bpm").value) || 0;
+  S.offset = Number($("offset").value) || 0;
+  S.focus = Number($("focus").value) || 3;
+  S.display = $("display").value;
+  S.music = $("music").value.trim();
+  S.duration = Number($("duration").value) || 60;
+  S.keyCombo = $("keyCombo").value.trim() || "E";
+  S.keyUltMod = $("keyUltMod").value.trim() || "⇧";
+  S.keys = [0,1,2,3].map(i => ($("k"+i)?.value || "").trim() || String(i+1));
+  return {title:S.title, duration:S.duration, step:S.step, bpm:S.bpm, offset:S.offset,
+          music:S.music, display:S.display, focus:S.focus, keys:S.keys,
+          keyCombo:S.keyCombo, keyUltMod:S.keyUltMod,
+          ops:S.ops, steps:S.steps, phases:S.phases, windows:S.windows};
+}
+
+async function save(loud=true){
+  const body = collect();
+  try{
+    const r = await fetch("/api/axis", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const j = await r.json();
+    if(!j.ok){ setStatus("保存失败：" + j.msg, true); return false; }
+    S = Object.assign(S, j.axis);
+    render();
+    if(loud) setStatus(j.msg || "已保存");
+    return true;
+  }catch(e){ setStatus("保存失败：" + e, true); return false; }
+}
+
+async function reload(){
+  const r = await fetch("/api/axis");
+  const j = await r.json();
+  if(!j.ok){ setStatus("读取失败：" + j.msg, true); return; }
+  S = Object.assign(S, j.axis);
+  selOp = S.ops[0]?.name ?? null;
+  render();
+  setStatus("已从 axis.txt 重新载入");
+}
+
+async function exportLink(){
+  if(!await save(false)) return;
+  const r = await fetch("/api/link");
+  const j = await r.json();
+  if(!j.ok){ setStatus("生成失败：" + j.msg, true); return; }
+  const box = document.createElement("div");
+  box.className = "linkbox";
+  box.innerHTML = `<input readonly value="${esc(j.link)}"><button>复制</button>`;
+  document.querySelector(".col.right").appendChild(box);
+  box.querySelector("button").onclick = () => {
+    navigator.clipboard.writeText(j.link).then(()=>setStatus("链接已复制"), ()=>setStatus("复制失败，手动选中复制", true));
+  };
+}
+
+async function importLink(){
+  const text = prompt("粘贴别人分享的链接（endfield-axis:…）");
+  if(!text) return;
+  const r = await fetch("/api/link", {method:"POST", headers:{"Content-Type":"application/json"},
+                                      body:JSON.stringify({text, step:stepLen()})});
+  const j = await r.json();
+  if(!j.ok){ setStatus("导入失败：" + j.msg, true); return; }
+  S = Object.assign(S, j.axis);
+  selOp = S.ops[0]?.name ?? null;
+  render(); await save(false);
+  setStatus("已导入，记得保存");
+}
+
+/* ---------- 事件 ---------- */
+$("btn-save").onclick = () => save();
+$("btn-reload").onclick = reload;
+$("btn-link").onclick = exportLink;
+$("btn-import").onclick = importLink;
+$("btn-addop").onclick = () => {
+  const name = $("newop").value.trim();
+  if(!name) return;
+  if(S.ops.some(o=>o.name===name)){ setStatus("已经有这个干员了", true); return; }
+  S.ops.push({name, color:PALETTE[S.ops.length % PALETTE.length], role:""});
+  S.keys[Math.min(S.ops.length-1,3)] = S.keys[Math.min(S.ops.length-1,3)] || String(S.ops.length);
+  $("newop").value = "";
+  selOp = name;
+  render(); save(false);
+};
+$("newop").onkeydown = e => { if(e.key === "Enter") $("btn-addop").click(); };
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){ e.preventDefault(); save(); }
+});
+
+reload();
+</script>
+</body>
+</html>

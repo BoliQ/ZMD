@@ -1,0 +1,72 @@
+# ===== 终末地 技能轴 =====
+# 两种写法，任选：
+#  ① 时间轴：lane 干员 #颜色 说明  下面写  秒数 技能名 类型
+#  ② 步序（像排轴器那样）：team 干员1 干员2 干员3 干员4
+#     然后  step 干员 技能名      （不写秒数就按 step/bpm 自动排）
+# 类型：skill 战技 / chain 连携 / ult 终结 / atk 普攻 / dodge 闪避 /
+#       exec 处决 / mark 印记爆发 / buff 姿态（省略则按关键字猜）
+# 可选：bpm 128 / offset 0.4 / step 0.9 / music D:\x.mp3 / view cards
+#   phase 0 8 #2fb3a3 起手     window 20 34 #e8a33d
+
+title 提弗洛斯 / 小刻 / 诀 / 梨诺 · 60s
+duration 60
+display glass
+focus 3
+keys 1 2 3 4
+keyCombo E
+keyUltMod ⇧
+
+lane 提弗洛斯 #5e92d6 物理 · 印记破甲
+2      战技 skill
+4.2    印记爆发 mark
+17     战技 skill
+19.2   印记爆发 mark
+22     终结技 ult
+32     战技 skill
+34.2   印记爆发 mark
+47     战技 skill
+49.2   印记爆发 mark
+
+lane 诀 #4fd18b 自然 · 聚怪减速
+0.4    战技·聚怪 skill
+6.5    连携技 chain
+10     战技 skill
+19     连携技 chain
+23     终结技 ult
+28     战技 skill
+37     连携技 chain
+44     战技 skill
+55     战技 skill
+
+lane 小刻 #f0a75a 主控 · 自然爆发
+0.5    普攻 atk
+3.6    战技·燃烧 skill
+5      连携技 chain
+9      普攻 atk
+13     战技 skill
+15     连携技 chain
+18.5   极限闪避 dodge
+24     终结技 ult
+26.5   战技 skill
+30     连携技 chain
+35     处决 exec
+40     战技 skill
+46     连携技 chain
+51     普攻 atk
+56     战技 skill
+
+lane 梨诺 #d98ce0 增益奶 · 双脆弱
+0      战技·姿态 buff
+12     连携技 chain
+20     终结技 ult
+33     连携技 chain
+45     连携技 chain
+57     战技·续姿态 buff
+
+phase 0 8 #2fb3a3 01 起手 · 铺附着
+phase 8 20 #5684be 02 叠层 · 挂 debuff
+phase 20 34 #e8a33d 03 双脆弱爆发窗
+phase 34 44 #e0533d 04 失衡 · 处决
+phase 44 60 #9b7bff 05 收尾 · 续姿态
+window 20 34 #e8a33d
+window 34 43 #e0533d
